@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "baseUrl": "./",
+    "rootDir": ".",
     "paths": {
       "@sourcetoad/react-native-sketch-canvas": ["./src/index"]
     },

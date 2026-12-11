@@ -14,27 +14,17 @@ const files = pack.files.map((file) => file.path);
 
 const required = [
   {
-    label: 'nitrogen/generated/shared/json/SketchCanvasViewConfig.json',
-    test: (path) =>
-      path === 'nitrogen/generated/shared/json/SketchCanvasViewConfig.json',
-  },
-  {
-    label: 'nitrogen/generated/ios/**',
-    test: (path) => path.startsWith('nitrogen/generated/ios/'),
-  },
-  {
-    label: 'nitrogen/generated/android/**',
-    test: (path) => path.startsWith('nitrogen/generated/android/'),
+    label: 'Package.swift',
+    test: (path) => path === 'Package.swift',
   },
   {
     label: 'nitro.json',
     test: (path) => path === 'nitro.json',
   },
-  {
-    label: 'lib/nitrogen/generated/shared/json/SketchCanvasViewConfig.json',
-    test: (path) =>
-      path === 'lib/nitrogen/generated/shared/json/SketchCanvasViewConfig.json',
-  },
+  ...['apple', 'android', 'shared/javascript', 'shared/c++'].map((dir) => ({
+    label: `nitrogen/generated/${dir}/**`,
+    test: (path) => path.startsWith(`nitrogen/generated/${dir}/`),
+  })),
 ];
 
 const forbidden = [
@@ -45,6 +35,14 @@ const forbidden = [
   {
     label: 'example/**',
     test: (path) => path.startsWith('example/'),
+  },
+  {
+    label: 'nitrogen/generated/ios/**',
+    test: (path) => path.startsWith('nitrogen/generated/ios/'),
+  },
+  {
+    label: 'shared/json',
+    test: (path) => path.includes('shared/json'),
   },
 ];
 
