@@ -14,7 +14,7 @@ See the [compatibility table](README.md#compatibility) to pick a version.
 
 ### Requirements
 
-- React Native >= 0.88, New Architecture only.
+- React Native >= 0.88, New Architecture only. 4.x is built and tested on React Native 0.89.0; 0.88 is the minimum Nitro 1.0 accepts, but 4.x isn't tested on it.
 - `react-native-nitro-modules` and `nitro-core` at exactly `1.0.0-nightly.141.gd8c0fd3b1c0d`. Nightlies change between builds, so don't use a `^` or `~` range.
 - iOS: SwiftPM, Xcode 27 / Swift 6.4 (the library's `Package.swift` uses `swift-tools-version: 6.4`), iOS 16+ (up from 15.1). Raise your app target's deployment target to 16.0.
 - Android: minSdk 24, as in 3.x.

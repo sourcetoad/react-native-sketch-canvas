@@ -48,6 +48,8 @@ One release can't cover both: Nitro 0.37 has no SwiftPM support, and Nitro 1.0 r
 
 Both majors require the New Architecture and Android minSdk 24.
 
+4.x is built and tested on React Native 0.89.0. React Native 0.88 is the minimum Nitro 1.0 accepts, but 4.x isn't tested on it.
+
 ### 4.x (React Native 0.88+, SwiftPM on iOS)
 
 Install the library together with both Nitro peer dependencies, pinned to the exact nightly:
