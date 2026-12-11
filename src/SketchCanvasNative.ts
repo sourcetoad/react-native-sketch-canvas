@@ -1,27 +1,10 @@
 import {
-  getHostComponent,
-  NitroModules,
-  type HybridRef,
-} from 'react-native-nitro-modules';
-import type {
   SketchCanvasConstants,
-  SketchCanvasViewMethods,
-  SketchCanvasViewProps,
+  SketchCanvasViewComponent,
 } from './specs/SketchCanvas.nitro';
 
-export const SketchCanvasHost = getHostComponent<
-  SketchCanvasViewProps,
-  SketchCanvasViewMethods
->('SketchCanvasView', () =>
-  require('../nitrogen/generated/shared/json/SketchCanvasViewConfig.json')
-);
+export type { SketchCanvasViewRef } from './specs/SketchCanvas.nitro';
 
-export type SketchCanvasViewRef = HybridRef<
-  SketchCanvasViewProps,
-  SketchCanvasViewMethods
->;
+export const SketchCanvasHost = SketchCanvasViewComponent;
 
-export const getSketchCanvasConstants = () =>
-  NitroModules.createHybridObject<SketchCanvasConstants>(
-    'SketchCanvasConstants'
-  );
+export const getSketchCanvasConstants = () => new SketchCanvasConstants();
