@@ -30,6 +30,7 @@
     "*.podspec",
     "nitrogen",
     "nitro.json",
+    "Package.swift",
     "!ios/build",
     "!android/build",
     "!android/gradle",
@@ -41,6 +42,12 @@
     "!**/__mocks__",
     "!**/.*"
   ],
+  "swiftpmConfig": {
+    "name": "RNSketchCanvas",
+    "dependencies": [
+      "react-native-nitro-modules"
+    ]
+  },
   "scripts": {
     "example": "cd example && npm i",
     "example:android": "cd example && npm run android",

@@ -1,7 +1,11 @@
 import Foundation
 import NitroModules
 
-class HybridSketchCanvasConstants: HybridSketchCanvasConstantsSpec {
+final class HybridSketchCanvasConstants: HybridSketchCanvasConstantsSpec {
+  override init() throws {
+    try super.init()
+  }
+
   var mainBundlePath: String { Bundle.main.bundlePath }
   var documentDirectory: String { Self.path(.documentDirectory) }
   var libraryDirectory: String { Self.path(.libraryDirectory) }
