@@ -9,7 +9,9 @@ import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import com.facebook.react.uimanager.ThemedReactContext
 import com.margelo.nitro.core.ArrayBuffer
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.invoke
 import com.sourcetoad.reactnativesketchcanvas.CanvasTextInput
 import com.sourcetoad.reactnativesketchcanvas.InitialPathInput
 import com.sourcetoad.reactnativesketchcanvas.SketchCanvas
@@ -36,19 +38,19 @@ class HybridSketchCanvasView(context: ThemedReactContext) : HybridSketchCanvasVi
       canvas.setCanvasText(value?.map { it.toCanvasTextInput() })
     }
 
-  override var onCanvasReady: (() -> Unit)? = null
+  override var onCanvasReady: Callback<() -> Unit>? = null
     set(value) {
       field = value
-      canvas.onCanvasReady = value
+      canvas.onCanvasReady = value?.let { callback -> { callback() } }
     }
 
-  override var onPathsChange: ((count: Double) -> Unit)? = null
+  override var onPathsChange: Callback<(count: Double) -> Unit>? = null
     set(value) {
       field = value
       canvas.onPathsChange = value?.let { callback -> { count: Int -> callback(count.toDouble()) } }
     }
 
-  override var onInitialPathsLoaded: ((count: Double) -> Unit)? = null
+  override var onInitialPathsLoaded: Callback<(count: Double) -> Unit>? = null
     set(value) {
       field = value
       canvas.onInitialPathsLoaded =
@@ -185,9 +187,9 @@ class HybridSketchCanvasView(context: ThemedReactContext) : HybridSketchCanvasVi
     override fun printStackTrace(s: PrintWriter) = s.print(message)
   }
 
-  private companion object {
-    const val TAG = "RNTSketchCanvas"
-    const val NOT_READY = "Canvas is not ready"
-    val mainHandler = Handler(Looper.getMainLooper())
+  companion object : HybridSketchCanvasViewSpec.Companion {
+    private const val TAG = "RNTSketchCanvas"
+    private const val NOT_READY = "Canvas is not ready"
+    private val mainHandler = Handler(Looper.getMainLooper())
   }
 }

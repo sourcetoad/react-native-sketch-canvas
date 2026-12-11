@@ -10,4 +10,8 @@ class HybridSketchCanvasConstants : HybridSketchCanvasConstantsSpec() {
   override val documentDirectory: String = ""
   override val libraryDirectory: String = ""
   override val cachesDirectory: String = ""
+
+  companion object : HybridSketchCanvasConstantsSpec.Companion {
+    override fun constructor(): HybridSketchCanvasConstants = HybridSketchCanvasConstants()
+  }
 }
