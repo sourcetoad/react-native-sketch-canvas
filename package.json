@@ -59,7 +59,6 @@
     "fmt:check": "oxfmt --check",
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",
     "build": "bob build",
-    "pods": "cd example/ios && bundle install && bundle exec pod install && cd ../..",
     "prepare": "npm run nitrogen && npm run build",
     "nitrogen": "nitrogen"
   },
