@@ -50,7 +50,7 @@ See the [compatibility table](README.md#compatibility) to pick a version.
        }
    }
    ```
-8. **Update your Jest mock** (see [Jest Setup](README.md#jest-setup)). The canvas now uses the view component and hybrid class that Nitro generates, so the mock provides `getHostComponent`, `NitroViewProp` and `NitroModules.getHybridClass`, mocks `nitro-core`, and maps `#nitro/*` in `moduleNameMapper`. `callback` is no longer used.
+8. **Update your Jest mock** (see [Jest Setup](README.md#jest-setup)). The canvas now uses the view component and hybrid class that Nitro generates, so the mock provides `getHostComponent`, `NitroViewProp` and `NitroModules.getHybridClass`, mocks `nitro-core`, and maps `#nitro/*` in `moduleNameMapper`. `callback` is no longer used. 4.x ships only ES module output, so also add `@sourcetoad/react-native-sketch-canvas` to your Jest `transformIgnorePatterns`, for example `node_modules/(?!((jest-)?react-native|@react-native(-community)?|@sourcetoad/react-native-sketch-canvas)/)`.
 9. **TypeScript with `skipLibCheck: false`:** set `"resolvePackageJsonImports": true` so TypeScript finds the `#nitro/*` imports in the library's type declarations. With the default `skipLibCheck: true` from `@react-native/typescript-config` nothing changes.
 10. **Metro resolving the library's `source` condition** (for example a monorepo set up like the example app): the app's Babel then compiles the library's `.nitro.ts` specs, which use decorators. Install `@babel/plugin-syntax-decorators@^7` and add `['@babel/plugin-syntax-decorators', { version: '2023-11' }]` to your Babel plugins, as [`example/babel.config.js`](example/babel.config.js) does. The default React Native Metro config resolves the built `lib/` output and needs no change.
 

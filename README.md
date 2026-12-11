@@ -709,13 +709,18 @@ jest.mock('react-native-nitro-modules', () => {
 jest.mock('nitro-core', () => ({}));
 ```
 
-The library imports its generated Nitro modules through the `#nitro/*` entry of its `package.json` `imports`, which the `@react-native/jest-preset` resolver doesn't follow. Map them in your Jest config:
+The library imports its generated Nitro modules through the `#nitro/*` entry of its `package.json` `imports`, which the `@react-native/jest-preset` resolver doesn't follow. Map them in your Jest config. 4.x also ships only ES module output (`lib/module`), so Jest must transform it: add the package to `transformIgnorePatterns`, keeping any packages your project already lists there:
 
 ```json
 "moduleNameMapper": {
   "^#nitro/(SketchCanvas.*)$": "<rootDir>/node_modules/@sourcetoad/react-native-sketch-canvas/nitrogen/generated/shared/javascript/$1.cjs"
-}
+},
+"transformIgnorePatterns": [
+  "node_modules/(?!((jest-)?react-native|@react-native(-community)?|@sourcetoad/react-native-sketch-canvas)/)"
+]
 ```
+
+Without the `transformIgnorePatterns` entry, Jest fails with `SyntaxError: Cannot use import statement outside a module`.
 
 If your mock covers other Nitro libraries, extend it rather than adding a second `jest.mock('react-native-nitro-modules')`.
 
