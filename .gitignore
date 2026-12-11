@@ -41,6 +41,11 @@ project.xcworkspace
 local.properties
 android.iml
 
+# Swift Package Manager
+#
+.swiftpm/
+/.build/
+
 # Cocoapods
 #
 example/ios/Pods
