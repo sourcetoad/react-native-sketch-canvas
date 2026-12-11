@@ -2,7 +2,11 @@ import Foundation
 import NitroModules
 import UIKit
 
-class HybridSketchCanvasView: HybridSketchCanvasViewSpec {
+/// `@unchecked Sendable`: props, `afterUpdate` and `onDropView` run on the main thread, and every
+/// method only touches `canvas` (main-actor) from closures dispatched to the main queue. The
+/// generated `HybridSketchCanvasViewSpec_base` superclass is not `Sendable`, so the conformance
+/// cannot be checked.
+final class HybridSketchCanvasView: HybridSketchCanvasViewSpec, @unchecked Sendable {
   private let canvas = MainActor.assumeIsolated { SketchCanvasCore(frame: .zero) }
   private var appliedImage = (filename: "", directory: "", mode: "")
   private var appliedTextInputs: [CanvasTextInput]?
