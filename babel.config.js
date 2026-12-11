@@ -1,23 +1,18 @@
-module.exports = {
-  plugins: [['@babel/plugin-syntax-decorators', { version: '2023-11' }]],
-  presets: [
-    'module:react-native-builder-bob/babel-preset',
-    [
-      '@babel/preset-typescript',
-      { allowNamespaces: true, allowDeclareFields: true },
+const typescriptPreset = [
+  '@babel/preset-typescript',
+  { allowNamespaces: true, allowDeclareFields: true },
+];
+
+module.exports = (api) => {
+  const isTest = api.env('test');
+
+  return {
+    plugins: [['@babel/plugin-syntax-decorators', { version: '2023-11' }]],
+    presets: [
+      isTest
+        ? '@react-native/babel-preset'
+        : 'module:react-native-builder-bob/babel-preset',
+      typescriptPreset,
     ],
-    '@babel/preset-flow',
-  ],
-  env: {
-    test: {
-      presets: [
-        ['@react-native/babel-preset'],
-        [
-          '@babel/preset-typescript',
-          { allowNamespaces: true, allowDeclareFields: true },
-        ],
-        '@babel/preset-flow',
-      ],
-    },
-  },
+  };
 };

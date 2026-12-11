@@ -41,6 +41,10 @@ const forbidden = [
     test: (path) => path.startsWith('nitrogen/generated/ios/'),
   },
   {
+    label: 'lib/**/package.json',
+    test: (path) => path.startsWith('lib/') && path.endsWith('/package.json'),
+  },
+  {
     label: 'shared/json',
     test: (path) => path.includes('shared/json'),
   },

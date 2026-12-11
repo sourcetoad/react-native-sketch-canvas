@@ -1,7 +1,6 @@
 const path = require('path');
 const { getDefaultConfig } = require('@react-native/metro-config');
-const { getConfig } = require('react-native-builder-bob/metro-config');
-const pkg = require('../package.json');
+const { withMetroConfig } = require('react-native-monorepo-config');
 
 const root = path.resolve(__dirname, '..');
 
@@ -12,17 +11,16 @@ const root = path.resolve(__dirname, '..');
  * @type {import('@react-native/metro-config').MetroConfig}
  */
 const defaultConfig = getDefaultConfig(__dirname);
-const config = getConfig(defaultConfig, {
+const config = withMetroConfig(defaultConfig, {
   root,
-  pkg,
-  project: __dirname,
+  dirname: __dirname,
+  workspaces: ['example'],
 });
-const { blacklistRE, ...resolver } = config.resolver;
 
 module.exports = {
   ...config,
   resolver: {
-    ...resolver,
-    blockList: [defaultConfig.resolver.blockList, blacklistRE],
+    ...config.resolver,
+    blockList: [defaultConfig.resolver.blockList, config.resolver.blockList],
   },
 };
