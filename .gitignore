@@ -46,13 +46,6 @@ android.iml
 .swiftpm/
 /.build/
 
-# Cocoapods
-#
-example/ios/Pods
-
-# Ruby
-example/vendor/
-
 # node.js
 #
 node_modules/
