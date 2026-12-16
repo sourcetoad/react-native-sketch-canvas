@@ -33,17 +33,46 @@ A React Native component for drawing by touching on both iOS and Android, with T
 
 ---
 
-### Requirements
+### Compatibility
 
-- React Native >= 0.86, New Architecture only
-- [`react-native-nitro-modules`](https://github.com/mrousavy/nitro) ~0.37.1 (peer dependency)
-- iOS 15.1+
-- Android minSdk 24
+> **Using CocoaPods on iOS? Stay on 3.x.** 4.x builds on iOS only through Swift Package Manager (SwiftPM). Its `RNSketchCanvas.podspec` is a stub with no sources that exists so the React Native CLI can discover the package; a CocoaPods app that installs 4.x gets an empty pod and no native canvas.
 
-Install from `yarn` together with the Nitro Modules peer dependency
+| Your app                                                 | react-native-sketch-canvas | Nitro Modules                                                                              | iOS toolchain                          |
+|:---------------------------------------------------------|:---------------------------|:-------------------------------------------------------------------------------------------|:---------------------------------------|
+| React Native 0.86 - 0.87 (0.88+ with CocoaPods untested) | 3.x                        | `react-native-nitro-modules@~0.37.1`                                                       | CocoaPods, iOS 15.1+                   |
+| React Native 0.88+ with SwiftPM on iOS                   | 4.x                        | `react-native-nitro-modules` and `nitro-core` at exactly `1.0.0-nightly.141.gd8c0fd3b1c0d` | SwiftPM, Xcode 27 / Swift 6.4, iOS 16+ |
+
+One release can't cover both: Nitro 0.37 has no SwiftPM support, and Nitro 1.0 requires React Native >= 0.88 and has no CocoaPods support.
+
+3.x is tested on React Native 0.86 and 0.87. Using it on 0.88+ with CocoaPods on iOS is untested.
+
+Both majors require the New Architecture and Android minSdk 24.
+
+4.x is built and tested on React Native 0.89.0. React Native 0.88 is the minimum Nitro 1.0 accepts, but 4.x isn't tested on it.
+
+### 4.x (React Native 0.88+, SwiftPM on iOS)
+
+Install the library together with both Nitro peer dependencies, pinned to the exact nightly:
 
 ```bash
-yarn add @sourcetoad/react-native-sketch-canvas react-native-nitro-modules@~0.37.1
+yarn add @sourcetoad/react-native-sketch-canvas
+yarn add --exact react-native-nitro-modules@1.0.0-nightly.141.gd8c0fd3b1c0d nitro-core@1.0.0-nightly.141.gd8c0fd3b1c0d
+```
+
+On iOS the app must use Swift Package Manager. To convert a CocoaPods app, run in your app directory:
+
+```bash
+LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 npx react-native spm add --deintegrate
+```
+
+The library ships its own `Package.swift`; the SwiftPM autolinker logs `Self-managed: RNSketchCanvas`. Every other native dependency in the app needs a `Package.swift` too. Android autolinks. See [UPGRADING.md](UPGRADING.md#migrating-from-3x-to-40) for the full checklist.
+
+If your tsconfig sets `skipLibCheck: false`, also set `"resolvePackageJsonImports": true` (`@react-native/typescript-config` sets it to `false`), or TypeScript can't find the `#nitro/*` imports in the library's type declarations.
+
+### 3.x (React Native 0.86+, CocoaPods on iOS)
+
+```bash
+yarn add @sourcetoad/react-native-sketch-canvas@^3 react-native-nitro-modules@~0.37.1
 ```
 
 Then run `pod install` in your `ios` folder. Both platforms autolink.
@@ -52,7 +81,7 @@ Then run `pod install` in your `ios` folder. Both platforms autolink.
 
 ---
 
-Upgrading from 2.x? See [UPGRADING.md](UPGRADING.md) for the 3.0 migration guide.
+Upgrading from 3.x or 2.x? See [UPGRADING.md](UPGRADING.md) for the 4.0 and 3.0 migration guides.
 
 ## Usage
 
@@ -638,7 +667,7 @@ Check full example app in the [example](./example) folder
 
 ### Jest Setup
 
-If you're using Jest in your project, mock `react-native-nitro-modules` so the canvas renders without native code. Add the following to your Jest setup file:
+If you're using Jest in your project, mock `react-native-nitro-modules` and `nitro-core` so the canvas renders without native code. Add the following to your Jest setup file:
 
 ```javascript
 jest.mock('react-native-nitro-modules', () => {
@@ -656,27 +685,44 @@ jest.mock('react-native-nitro-modules', () => {
     transferToBase64: jest.fn(() => Promise.resolve('BASE64')),
     transferToArrayBuffer: jest.fn(() => Promise.resolve(new ArrayBuffer(4))),
   });
+  class MockSketchCanvasConstants {
+    mainBundlePath = 'test';
+    documentDirectory = 'test';
+    libraryDirectory = 'test';
+    cachesDirectory = 'test';
+  }
   return {
+    NitroViewProp: {},
     getHostComponent: () =>
       function MockSketchCanvasHost(props) {
         const methods = React.useMemo(createMethods, []);
+        const { hybridRef } = props;
         React.useEffect(() => {
-          props.hybridRef?.f(methods);
-        }, [methods, props.hybridRef]);
+          hybridRef?.(methods);
+        }, [methods, hybridRef]);
         return React.createElement(View, props);
       },
-    callback: (f) => ({ f }),
     NitroModules: {
-      createHybridObject: jest.fn(() => ({
-        mainBundlePath: 'test',
-        documentDirectory: 'test',
-        libraryDirectory: 'test',
-        cachesDirectory: 'test',
-      })),
+      getHybridClass: () => MockSketchCanvasConstants,
     },
   };
 });
+
+jest.mock('nitro-core', () => ({}));
 ```
+
+The library imports its generated Nitro modules through the `#nitro/*` entry of its `package.json` `imports`, which the `@react-native/jest-preset` resolver doesn't follow. Map them in your Jest config. 4.x also ships only ES module output (`lib/module`), so Jest must transform it: add the package to `transformIgnorePatterns`, keeping any packages your project already lists there:
+
+```json
+"moduleNameMapper": {
+  "^#nitro/(SketchCanvas.*)$": "<rootDir>/node_modules/@sourcetoad/react-native-sketch-canvas/nitrogen/generated/shared/javascript/$1.cjs"
+},
+"transformIgnorePatterns": [
+  "node_modules/(?!((jest-)?react-native|@react-native(-community)?|@sourcetoad/react-native-sketch-canvas)/)"
+]
+```
+
+Without the `transformIgnorePatterns` entry, Jest fails with `SyntaxError: Cannot use import statement outside a module`.
 
 If your mock covers other Nitro libraries, extend it rather than adding a second `jest.mock('react-native-nitro-modules')`.
 

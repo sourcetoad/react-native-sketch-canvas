@@ -71,7 +71,7 @@ jest.mock('react-native/Libraries/Animated/createAnimatedComponent', () => {
   };
 });
 
-jest.mock('react-native-nitro-modules', () => {
+jest.mock('../../specs/SketchCanvas.nitro', () => {
   const React = require('react');
   const { View } = require('react-native');
   const mockOptions = { deliverHybridRef: true };
@@ -89,29 +89,24 @@ jest.mock('react-native-nitro-modules', () => {
   });
   return {
     mockOptions,
-    getHostComponent: (_name, loadConfig) => {
-      loadConfig();
-      return function MockSketchCanvasHost(props) {
-        const methods = React.useMemo(createMethods, []);
-        React.useEffect(() => {
-          if (mockOptions.deliverHybridRef) {
-            props.hybridRef?.f(methods);
-          }
-        }, [methods, props.hybridRef]);
-        return React.createElement(View, {
-          ...props,
-          testID: 'sketch-canvas-host',
-        });
-      };
+    SketchCanvasViewComponent: function MockSketchCanvasHost(props) {
+      const methods = React.useMemo(createMethods, []);
+      const { hybridRef } = props;
+      React.useEffect(() => {
+        if (mockOptions.deliverHybridRef) {
+          hybridRef?.(methods);
+        }
+      }, [methods, hybridRef]);
+      return React.createElement(View, {
+        ...props,
+        testID: 'sketch-canvas-host',
+      });
     },
-    callback: (f) => ({ f }),
-    NitroModules: {
-      createHybridObject: jest.fn(() => ({
-        mainBundlePath: 'test',
-        documentDirectory: 'test',
-        libraryDirectory: 'test',
-        cachesDirectory: 'test',
-      })),
-    },
+    SketchCanvasConstants: jest.fn().mockImplementation(() => ({
+      mainBundlePath: 'test',
+      documentDirectory: 'test',
+      libraryDirectory: 'test',
+      cachesDirectory: 'test',
+    })),
   };
 });

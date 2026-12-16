@@ -1,5 +1,5 @@
 #include <jni.h>
-#include "RNSketchCanvasNitroOnLoad.hpp"
+#include <RNSketchCanvas/private/RNSketchCanvasNitroOnLoad.hpp>
 
 #include <fbjni/fbjni.h>
 

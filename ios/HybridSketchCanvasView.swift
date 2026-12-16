@@ -2,7 +2,11 @@ import Foundation
 import NitroModules
 import UIKit
 
-class HybridSketchCanvasView: HybridSketchCanvasViewSpec {
+/// `@unchecked Sendable`: props, `afterUpdate` and `onDropView` run on the main thread, and every
+/// method only touches `canvas` (main-actor) from closures dispatched to the main queue. The
+/// generated `HybridSketchCanvasViewSpec_base` superclass is not `Sendable`, so the conformance
+/// cannot be checked.
+final class HybridSketchCanvasView: HybridSketchCanvasViewSpec, @unchecked Sendable {
   private let canvas = MainActor.assumeIsolated { SketchCanvasCore(frame: .zero) }
   private var appliedImage = (filename: "", directory: "", mode: "")
   private var appliedTextInputs: [CanvasTextInput]?
@@ -25,21 +29,21 @@ class HybridSketchCanvasView: HybridSketchCanvasViewSpec {
     }
   }
 
-  var onCanvasReady: (() -> Void)? {
+  var onCanvasReady: (any Callback<(), Void>)? {
     didSet {
-      let callback = onCanvasReady
+      let callback = onCanvasReady.map { callback in { callback.callAndForget(()) } }
       MainActor.assumeIsolated { canvas.onCanvasReady = callback }
     }
   }
 
-  var onPathsChange: ((_ count: Double) -> Void)? {
+  var onPathsChange: (any Callback<(Double), Void>)? {
     didSet {
-      let callback = onPathsChange.map { callback in { (count: Int) in callback(Double(count)) } }
+      let callback = onPathsChange.map { callback in { (count: Int) in callback.callAndForget(Double(count)) } }
       MainActor.assumeIsolated { canvas.onPathsChange = callback }
     }
   }
 
-  var onInitialPathsLoaded: ((_ count: Double) -> Void)?
+  var onInitialPathsLoaded: (any Callback<(Double), Void>)?
 
   func afterUpdate() {
     let image = (
@@ -117,7 +121,7 @@ class HybridSketchCanvasView: HybridSketchCanvasViewSpec {
 
       self.canvas.addPaths(validPaths)
 
-      self.onInitialPathsLoaded?(Double(validPaths.count))
+      self.onInitialPathsLoaded?.callAndForget(Double(validPaths.count))
     }
   }
 
@@ -142,9 +146,8 @@ class HybridSketchCanvasView: HybridSketchCanvasViewSpec {
     includeImage: Bool,
     includeText: Bool,
     cropToImageSize: Bool
-  ) throws -> Promise<SketchCanvasSaveResult> {
-    let promise = Promise<SketchCanvasSaveResult>()
-    DispatchQueue.main.async { [canvas] in
+  ) throws -> any Promise<SketchCanvasSaveResult> {
+    return .async { @MainActor [canvas] in
       let result = canvas.save(
         type: imageType,
         folder: folder,
@@ -154,9 +157,8 @@ class HybridSketchCanvasView: HybridSketchCanvasViewSpec {
         includeText: includeText,
         cropToImageSize: cropToImageSize
       )
-      promise.resolve(withResult: SketchCanvasSaveResult(success: result.success, path: result.path))
+      return SketchCanvasSaveResult(success: result.success, path: result.path)
     }
-    return promise
   }
 
   func transferToBase64(
@@ -165,9 +167,8 @@ class HybridSketchCanvasView: HybridSketchCanvasViewSpec {
     includeImage: Bool,
     includeText: Bool,
     cropToImageSize: Bool
-  ) throws -> Promise<String> {
-    let promise = Promise<String>()
-    DispatchQueue.main.async { [canvas] in
+  ) throws -> any Promise<String> {
+    return .async { @MainActor [canvas] in
       let base64 = canvas.transferToBase64(
         type: imageType,
         transparent: transparent,
@@ -175,9 +176,8 @@ class HybridSketchCanvasView: HybridSketchCanvasViewSpec {
         includeText: includeText,
         cropToImageSize: cropToImageSize
       )
-      promise.resolve(withResult: base64 ?? "")
+      return base64 ?? ""
     }
-    return promise
   }
 
   func transferToArrayBuffer(
@@ -186,24 +186,20 @@ class HybridSketchCanvasView: HybridSketchCanvasViewSpec {
     includeImage: Bool,
     includeText: Bool,
     cropToImageSize: Bool
-  ) throws -> Promise<ArrayBuffer> {
-    let promise = Promise<ArrayBuffer>()
-    DispatchQueue.main.async { [canvas] in
-      let data = canvas.transferToImageData(
-        type: imageType,
-        transparent: transparent,
-        includeImage: includeImage,
-        includeText: includeText,
-        cropToImageSize: cropToImageSize
-      )
-      do {
-        let buffer = try data.map { try ArrayBuffer.copy(data: $0) } ?? ArrayBuffer.allocate(size: 0)
-        promise.resolve(withResult: buffer)
-      } catch {
-        promise.reject(withError: error)
+  ) throws -> any Promise<ArrayBuffer> {
+    // `ArrayBuffer` is not `Sendable`: render `Data` on the main actor, then build the buffer here.
+    return .async { [canvas] in
+      let data = await MainActor.run {
+        canvas.transferToImageData(
+          type: imageType,
+          transparent: transparent,
+          includeImage: includeImage,
+          includeText: includeText,
+          cropToImageSize: cropToImageSize
+        )
       }
+      return try ArrayBuffer.copy(data: data ?? Data())
     }
-    return promise
   }
 
   private static func canvasTextInput(_ text: SketchCanvasText) -> CanvasTextInput {

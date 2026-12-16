@@ -4,7 +4,7 @@ import SketchCanvas from '../SketchCanvas';
 
 import { act, render, screen } from '@testing-library/react-native';
 
-const nitroMock = jest.requireMock('react-native-nitro-modules');
+const nitroMock = jest.requireMock('../specs/SketchCanvas.nitro');
 
 const getHost = () => screen.getByTestId('sketch-canvas-host');
 
@@ -425,7 +425,7 @@ test('onPathsChange is forwarded', () => {
   const onPathsChange = jest.fn();
   renderCanvas({ onPathsChange });
 
-  getHost().props.onPathsChange.f(3);
+  getHost().props.onPathsChange(3);
 
   expect(onPathsChange).toHaveBeenCalledWith(3);
 });
@@ -434,7 +434,7 @@ test('onInitialPathsLoaded receives { loadedCount }', () => {
   const onInitialPathsLoaded = jest.fn();
   renderCanvas({ onInitialPathsLoaded });
 
-  getHost().props.onInitialPathsLoaded.f(2);
+  getHost().props.onInitialPathsLoaded(2);
 
   expect(onInitialPathsLoaded).toHaveBeenCalledWith({ loadedCount: 2 });
 });
@@ -450,7 +450,7 @@ test('initial paths load on canvas ready', () => {
   const { canvas } = renderCanvas({ initialPaths, onCanvasReady });
 
   layout(300, 300);
-  getHost().props.onCanvasReady.f();
+  getHost().props.onCanvasReady();
 
   expect(onCanvasReady).toHaveBeenCalledTimes(1);
   expect(getMethods(canvas).addInitialPaths).toHaveBeenCalledWith([
@@ -475,7 +475,7 @@ test('initial paths load once after layout when the canvas is ready first', () =
   const methods = getMethods(canvas);
 
   act(() => {
-    getHost().props.onCanvasReady.f();
+    getHost().props.onCanvasReady();
   });
 
   expect(onCanvasReady).toHaveBeenCalledTimes(1);
@@ -510,7 +510,7 @@ test('initial paths load once when layout comes before ready', () => {
 
   layout(300, 300);
   act(() => {
-    getHost().props.onCanvasReady.f();
+    getHost().props.onCanvasReady();
   });
   layout(300, 300);
 
@@ -574,7 +574,7 @@ test('paths queued before layout reach native when the ref arrives late', () => 
   expect(methods.addPath).not.toHaveBeenCalled();
 
   act(() => {
-    getHost().props.hybridRef.f(methods);
+    getHost().props.hybridRef(methods);
   });
 
   expect(methods.addPath).toHaveBeenCalledWith(11, processColor('#0000FF'), 6, [
@@ -637,7 +637,7 @@ test('initial paths without a colour load with colour 0', () => {
   const { canvas } = renderCanvas({ initialPaths });
 
   layout(300, 300);
-  getHost().props.onCanvasReady.f();
+  getHost().props.onCanvasReady();
 
   expect(getMethods(canvas).addInitialPaths).toHaveBeenCalledWith([
     { pathId: 7, color: 0, width: 4, points: ['20,40'] },

@@ -1,9 +1,8 @@
-import type {
-  HybridObject,
-  HybridView,
-  HybridViewMethods,
-  HybridViewProps,
-} from 'react-native-nitro-modules';
+import { Android, Apple, type HybridObject } from 'nitro-core';
+import type { HybridView } from 'react-native-nitro-modules';
+
+export * from '#nitro/SketchCanvasView';
+export * from '#nitro/SketchCanvasConstants';
 
 export interface LocalSourceImage {
   filename: string;
@@ -41,15 +40,21 @@ export interface SketchCanvasSaveResult {
   path?: string;
 }
 
-export interface SketchCanvasViewProps extends HybridViewProps {
+@Apple({
+  language: 'swift',
+  implementation: { className: 'HybridSketchCanvasView' },
+})
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridSketchCanvasView' },
+})
+export declare class SketchCanvasView extends HybridView {
   localSourceImage?: LocalSourceImage;
   text?: SketchCanvasText[];
   onCanvasReady?: () => void;
   onPathsChange?: (count: number) => void;
   onInitialPathsLoaded?: (count: number) => void;
-}
 
-export interface SketchCanvasViewMethods extends HybridViewMethods {
   newPath(pathId: number, color: number, width: number): void;
   addPoint(x: number, y: number): void;
   endPath(): void;
@@ -82,16 +87,16 @@ export interface SketchCanvasViewMethods extends HybridViewMethods {
   ): Promise<ArrayBuffer>;
 }
 
-export type SketchCanvasView = HybridView<
-  SketchCanvasViewProps,
-  SketchCanvasViewMethods,
-  { ios: 'swift'; android: 'kotlin' }
->;
-
-export interface SketchCanvasConstants extends HybridObject<{
-  ios: 'swift';
-  android: 'kotlin';
-}> {
+@Apple({
+  language: 'swift',
+  implementation: { className: 'HybridSketchCanvasConstants' },
+})
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridSketchCanvasConstants' },
+})
+export declare class SketchCanvasConstants extends HybridObject {
+  public constructor();
   readonly mainBundlePath: string;
   readonly documentDirectory: string;
   readonly libraryDirectory: string;

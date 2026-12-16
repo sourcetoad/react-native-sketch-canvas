@@ -10,7 +10,6 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { callback } from 'react-native-nitro-modules';
 import { requestPermissions } from './handlePermissions';
 import type {
   SketchCanvasProps,
@@ -40,16 +39,16 @@ const toNativeColor = (color: string | undefined): number =>
 class SketchCanvas extends React.Component<SketchCanvasProps, CanvasState> {
   _view: SketchCanvasViewRef | null = null;
 
-  _hybridRef = callback((ref: SketchCanvasViewRef) => {
+  _hybridRef = (ref: SketchCanvasViewRef) => {
     this._view = ref;
     if (this._initialized) {
       this._pathsToProcess.forEach((p) => this.addPath(p));
     }
-  });
+  };
 
   _initialPathsPending = false;
 
-  _onCanvasReady = callback(() => {
+  _onCanvasReady = () => {
     this.props.onCanvasReady?.();
 
     if (!this._initialized) {
@@ -57,15 +56,12 @@ class SketchCanvas extends React.Component<SketchCanvasProps, CanvasState> {
     } else if (this.props.initialPaths && this.props.initialPaths.length > 0) {
       this.setInitialPaths(this.props.initialPaths);
     }
-  });
+  };
 
-  _onPathsChange = callback((count: number) =>
-    this.props.onPathsChange?.(count)
-  );
+  _onPathsChange = (count: number) => this.props.onPathsChange?.(count);
 
-  _onInitialPathsLoaded = callback((count: number) =>
-    this.props.onInitialPathsLoaded?.({ loadedCount: count } as any)
-  );
+  _onInitialPathsLoaded = (count: number) =>
+    this.props.onInitialPathsLoaded?.({ loadedCount: count } as any);
 
   static defaultProps = {
     style: null,
